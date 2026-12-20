@@ -1,0 +1,254 @@
+[
+    {
+        "id":  0,
+        "englishName":  "Bacterial Leaf Blight",
+        "vietnameseName":  "Bệnh bạc lá",
+        "scientificName":  "Xanthomonas oryzae pv. oryzae",
+        "causeType":  "Vi khuẩn",
+        "shortDescription":  "Bệnh vi khuẩn thường làm cháy mép lá và giảm diện tích quang hợp.",
+        "description":  "Bệnh vi khuẩn thường làm cháy mép lá và giảm diện tích quang hợp.",
+        "symptoms":  [
+                         "Vết úng nước dọc mép lá, chuyển vàng rồi trắng bạc.",
+                         "Ranh giới vết bệnh thường gợn sóng."
+                     ],
+        "favorableConditions":  [
+                                    "Mưa gió lớn, lá bị xây xát",
+                                    "Bón thừa đạm, ruộng thoát nước kém"
+                                ],
+        "spreadLevelLabel":  "Cao",
+        "spreadRank":  2,
+        "spreadScore":  4,
+        "severityScore":  null,
+        "severityLevel":  "Chưa có điểm nguy hại thống nhất",
+        "diseaseEffects":  [
+                               "Giảm khả năng quang hợp, có thể ảnh hưởng năng suất."
+                           ],
+        "cultivationMeasures":  [
+                                    "Bón phân cân đối; hạn chế thừa đạm.",
+                                    "Quản lý nước, hạn chế nước tràn giữa các ruộng."
+                                ],
+        "recommendedTreatments":  [
+                                      "Nghiên cứu tổng quan về bạc lá đề cập kasugamycin và hợp chất đồng trong nhóm chế phẩm kháng khuẩn. Cần xác minh đăng ký và khuyến cáo của cán bộ BVTV địa phương."
+                                  ],
+        "preventionTips":  [
+                               "Dùng giống chống chịu, vệ sinh tàn dư và cây lúa tự mọc."
+                           ],
+        "growthStageTips":  "Theo dõi sau mưa gió, nhất là thời kỳ đẻ nhánh.",
+        "referenceSources":  [
+                                 "https://keyserver.lucidcentral.org/key-server/data/0e090d01-0209-460e-810c-0d060708030c/media/Html/Bacterial_blight.htm",
+                                 "https://dbmp.philrice.gov.ph/CPD/Stemborer/PDF%20files/Bacterial%20Leaf%20Blight%20fact%20sheet.pdf",
+                                 "https://pmc.ncbi.nlm.nih.gov/articles/PMC11770542/",
+                                 "https://doi.org/10.24432/C5R013"
+                             ],
+        "disclaimer":  "Thông tin chỉ mang tính tham khảo, hỗ trợ nhận diện ban đầu và học tập. Cần tham khảo cán bộ bảo vệ thực vật trước khi áp dụng biện pháp xử lý.",
+        "imageAsset":  "sample_images/bacterial_leaf_blight/dsc_0365.jpg"
+    },
+    {
+        "id":  1,
+        "englishName":  "Brown Spot",
+        "vietnameseName":  "Bệnh đốm nâu",
+        "scientificName":  "Bipolaris oryzae",
+        "causeType":  "Nấm",
+        "shortDescription":  "Bệnh tạo các đốm nâu trên lá, thường liên quan đến cây suy yếu.",
+        "description":  "Bệnh tạo các đốm nâu trên lá, thường liên quan đến cây suy yếu.",
+        "symptoms":  [
+                         "Đốm tròn hoặc bầu dục, nâu sẫm, đôi khi có tâm xám.",
+                         "Đốm có thể xuất hiện trên hạt và bẹ."
+                     ],
+        "favorableConditions":  [
+                                    "Đất nghèo dinh dưỡng, cây thiếu sức sống",
+                                    "Hạt giống nhiễm bệnh"
+                                ],
+        "spreadLevelLabel":  "Thấp – trung bình",
+        "spreadRank":  5,
+        "spreadScore":  2,
+        "severityScore":  null,
+        "severityLevel":  "Chưa có điểm nguy hại thống nhất",
+        "diseaseEffects":  [
+                               "Giảm diện tích lá hữu hiệu, ảnh hưởng chất lượng hạt."
+                           ],
+        "cultivationMeasures":  [
+                                    "Cải thiện dinh dưỡng và chất lượng đất.",
+                                    "Sử dụng giống khỏe, sạch bệnh."
+                                ],
+        "recommendedTreatments":  [
+                                      "Tài liệu TNAU đề cập mancozeb cho bệnh đốm nâu. Cần xác minh đăng ký và hướng dẫn tại địa phương."
+                                  ],
+        "preventionTips":  [
+                               "Bón phân cân đối, theo dõi tình trạng nước."
+                           ],
+        "growthStageTips":  "Theo dõi lá và hạt ở giai đoạn làm đòng, trổ.",
+        "referenceSources":  [
+                                 "https://keyserver.lucidcentral.org/key-server/data/0e090d01-0209-460e-810c-0d060708030c/media/Html/Brown_spot.htm",
+                                 "https://agritech.tnau.ac.in/govt_schemes_services/aas/paddy.html",
+                                 "https://doi.org/10.24432/C5R013"
+                             ],
+        "disclaimer":  "Thông tin chỉ mang tính tham khảo, hỗ trợ nhận diện ban đầu và học tập. Cần tham khảo cán bộ bảo vệ thực vật trước khi áp dụng biện pháp xử lý.",
+        "imageAsset":  "sample_images/brown_spot/dsc_0100.jpg"
+    },
+    {
+        "id":  2,
+        "englishName":  "Healthy Rice Leaf",
+        "vietnameseName":  "Lá lúa khỏe mạnh",
+        "scientificName":  "—",
+        "causeType":  "Bình thường",
+        "shortDescription":  "Chưa phát hiện dấu hiệu thuộc năm nhóm bệnh mà mô hình nhận diện.",
+        "description":  "Chưa phát hiện dấu hiệu thuộc năm nhóm bệnh mà mô hình nhận diện.",
+        "symptoms":  [
+                         "Lá có màu xanh tương đối đồng đều."
+                     ],
+        "favorableConditions":  [
+                                    "Dinh dưỡng và chăm sóc phù hợp"
+                                ],
+        "spreadLevelLabel":  "Không phát hiện",
+        "spreadRank":  null,
+        "spreadScore":  0,
+        "severityScore":  null,
+        "severityLevel":  "Chưa có điểm nguy hại thống nhất",
+        "diseaseEffects":  [
+                               "Tiếp tục quan sát định kỳ vì ảnh chỉ phản ánh vùng được chụp."
+                           ],
+        "cultivationMeasures":  [
+                                    "Duy trì chế độ chăm sóc phù hợp."
+                                ],
+        "recommendedTreatments":  [
+                                      "Không xác định nhu cầu thuốc từ kết quả này."
+                                  ],
+        "preventionTips":  [
+                               "Thăm đồng thường xuyên, quản lý nước và dinh dưỡng."
+                           ],
+        "growthStageTips":  "Theo dõi thay đổi màu sắc và sự phát triển của lá.",
+        "referenceSources":  [
+                                 "https://extension.missouri.edu/programs/rice-extension/rice-diseases/rice-disease-management"
+                             ],
+        "disclaimer":  "Thông tin chỉ mang tính tham khảo, hỗ trợ nhận diện ban đầu và học tập. Cần tham khảo cán bộ bảo vệ thực vật trước khi áp dụng biện pháp xử lý.",
+        "imageAsset":  null
+    },
+    {
+        "id":  3,
+        "englishName":  "Leaf Blast",
+        "vietnameseName":  "Bệnh đạo ôn lá",
+        "scientificName":  "Pyricularia oryzae (Magnaporthe oryzae)",
+        "causeType":  "Nấm",
+        "shortDescription":  "Nấm gây các vết hình thoi trên lá và có khả năng phát tán nhanh khi thời tiết thuận lợi.",
+        "description":  "Nấm gây các vết hình thoi trên lá và có khả năng phát tán nhanh khi thời tiết thuận lợi.",
+        "symptoms":  [
+                         "Vết hình thoi, giữa màu xám, viền nâu đỏ.",
+                         "Các vết có thể nhập lại làm khô lá."
+                     ],
+        "favorableConditions":  [
+                                    "Ẩm độ cao, sương kéo dài",
+                                    "Bón nhiều đạm"
+                                ],
+        "spreadLevelLabel":  "Rất cao",
+        "spreadRank":  1,
+        "spreadScore":  5,
+        "severityScore":  null,
+        "severityLevel":  "Chưa có điểm nguy hại thống nhất",
+        "diseaseEffects":  [
+                               "Có thể ảnh hưởng sinh trưởng và năng suất khi bệnh lan rộng."
+                           ],
+        "cultivationMeasures":  [
+                                    "Hạn chế thừa đạm; quản lý nước hợp lý.",
+                                    "Thăm đồng thường xuyên."
+                                ],
+        "recommendedTreatments":  [
+                                      "Nhóm strobilurin (ví dụ: azoxystrobin) được đề cập trong tài liệu quản lý đạo ôn của LSU AgCenter. Kiểm tra đăng ký và hướng dẫn tại địa phương trước khi sử dụng."
+                                  ],
+        "preventionTips":  [
+                               "Chọn giống chống chịu; quản lý tàn dư thực vật."
+                           ],
+        "growthStageTips":  "Chú ý theo dõi đạo ôn trong giai đoạn làm đòng và trổ.",
+        "referenceSources":  [
+                                 "https://extension.missouri.edu/programs/rice-extension/rice-diseases/rice-disease-management",
+                                 "https://rkbassam.aau.ac.in/major-diseases-of-rice",
+                                 "https://www.lsuagcenter.com/~/media/system/8/f/5/e/8f5ea5eeca57b0b33077b717bde86a3e/p2270_2023ricevarietiesrev_rch1122pdf.pdf"
+                             ],
+        "disclaimer":  "Thông tin chỉ mang tính tham khảo, hỗ trợ nhận diện ban đầu và học tập. Cần tham khảo cán bộ bảo vệ thực vật trước khi áp dụng biện pháp xử lý.",
+        "imageAsset":  null
+    },
+    {
+        "id":  4,
+        "englishName":  "Leaf scald",
+        "vietnameseName":  "Bệnh cháy lá",
+        "scientificName":  "Microdochium oryzae",
+        "causeType":  "Nấm",
+        "shortDescription":  "Bệnh cháy lá thường tạo các dải màu nâu xen kẽ vùng nhạt trên lá.",
+        "description":  "Bệnh cháy lá thường tạo các dải màu nâu xen kẽ vùng nhạt trên lá.",
+        "symptoms":  [
+                         "Vết bệnh từ chóp hoặc mép lá, các dải màu nâu và vàng nhạt.",
+                         "Lá có thể khô dần."
+                     ],
+        "favorableConditions":  [
+                                    "Mưa ẩm, mật độ trồng cao"
+                                ],
+        "spreadLevelLabel":  "Trung bình",
+        "spreadRank":  4,
+        "spreadScore":  3,
+        "severityScore":  null,
+        "severityLevel":  "Chưa có điểm nguy hại thống nhất",
+        "diseaseEffects":  [
+                               "Giảm diện tích quang hợp."
+                           ],
+        "cultivationMeasures":  [
+                                    "Giảm mật độ quá dày, bón phân cân đối.",
+                                    "Quản lý tàn dư sau thu hoạch."
+                                ],
+        "recommendedTreatments":  [
+                                      "Tài liệu TNAU đề cập mancozeb trong quản lý bệnh. Cần xác minh tình trạng đăng ký và hướng dẫn tại địa phương."
+                                  ],
+        "preventionTips":  [
+                               "Sử dụng hạt giống khỏe, vệ sinh ruộng."
+                           ],
+        "growthStageTips":  "Quan sát mép và chóp lá trong thời kỳ đẻ nhánh đến trổ.",
+        "referenceSources":  [
+                                 "https://doa.gov.lk/rrdi_ricediseases_leafscald/",
+                                 "https://www.agritech.tnau.ac.in/crop_protection/rice_diseases/rice_10.html"
+                             ],
+        "disclaimer":  "Thông tin chỉ mang tính tham khảo, hỗ trợ nhận diện ban đầu và học tập. Cần tham khảo cán bộ bảo vệ thực vật trước khi áp dụng biện pháp xử lý.",
+        "imageAsset":  null
+    },
+    {
+        "id":  5,
+        "englishName":  "Sheath Blight",
+        "vietnameseName":  "Bệnh khô vằn",
+        "scientificName":  "Rhizoctonia solani",
+        "causeType":  "Nấm",
+        "shortDescription":  "Nấm khô vằn thường bắt đầu ở bẹ gần mặt nước và lan lên lá.",
+        "description":  "Nấm khô vằn thường bắt đầu ở bẹ gần mặt nước và lan lên lá.",
+        "symptoms":  [
+                         "Vết bầu dục xanh xám, sau chuyển trắng xám, viền sẫm.",
+                         "Vết bệnh có thể lan từ bẹ lên lá."
+                     ],
+        "favorableConditions":  [
+                                    "Ruộng rậm, ẩm độ cao",
+                                    "Dư đạm, tàn dư nhiễm bệnh"
+                                ],
+        "spreadLevelLabel":  "Trung bình – cao",
+        "spreadRank":  3,
+        "spreadScore":  3,
+        "severityScore":  null,
+        "severityLevel":  "Chưa có điểm nguy hại thống nhất",
+        "diseaseEffects":  [
+                               "Có thể gây khô bẹ, lá và ảnh hưởng năng suất."
+                           ],
+        "cultivationMeasures":  [
+                                    "Điều chỉnh mật độ, tránh bón thừa đạm.",
+                                    "Quản lý nước và vệ sinh cỏ dại."
+                                ],
+        "recommendedTreatments":  [
+                                      "LSU AgCenter đề cập strobilurin (azoxystrobin) và nhóm carboxamide trong quản lý bệnh khô vằn; lưu ý nguy cơ kháng thuốc. Cần đối chiếu đăng ký tại địa phương."
+                                  ],
+        "preventionTips":  [
+                               "Vệ sinh tàn dư, thăm đồng và quản lý mật độ."
+                           ],
+        "growthStageTips":  "Quan sát bẹ gần mặt nước, đặc biệt từ đẻ nhánh đến trổ.",
+        "referenceSources":  [
+                                 "https://pestsofbhutan.nppc.gov.bt/crop-and-pest-identification/diseases/rice-sheath-blight/",
+                                 "https://extension.missouri.edu/programs/rice-extension/rice-diseases/rice-disease-management",
+                                 "https://www.lsuagcenter.com/profiles/astrahan/articles/page1701362113346"
+                             ],
+        "disclaimer":  "Thông tin chỉ mang tính tham khảo, hỗ trợ nhận diện ban đầu và học tập. Cần tham khảo cán bộ bảo vệ thực vật trước khi áp dụng biện pháp xử lý.",
+        "imageAsset":  null
+    }
+]

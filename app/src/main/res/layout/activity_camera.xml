@@ -1,0 +1,15 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#111B14">
+    <androidx.camera.view.PreviewView android:id="@+id/preview" android:layout_width="match_parent" android:layout_height="match_parent"/>
+    <View android:id="@+id/guideFrame" android:layout_width="260dp" android:layout_height="210dp" android:layout_gravity="center" android:background="@drawable/camera_frame"/>
+    <ImageView android:id="@+id/review" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:visibility="gone" android:contentDescription="Ảnh đã chụp"/>
+    <LinearLayout android:id="@+id/controls" android:layout_gravity="bottom" android:orientation="vertical" android:padding="20dp" android:background="#C0111B14" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" android:gravity="center" android:text="Đặt lá lúa vào giữa khung, đủ sáng và lấy nét rõ."/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/capture" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chụp ảnh"/>
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <com.google.android.material.button.MaterialButton android:id="@+id/flip" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Đổi camera"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/torch" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Đèn"/>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/gallery" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chọn từ thư viện"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/back" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quay lại"/>
+    </LinearLayout>
+</FrameLayout>

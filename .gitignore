@@ -1,0 +1,14 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+app/build/
+gradle-8.9-bin.zip
+.gradle-local/
+
+.android-test-sdk/
+.android-test-home/
+.android-test-avd/
+.sample-download/
+ban_giao/
