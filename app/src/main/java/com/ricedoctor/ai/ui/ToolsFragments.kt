@@ -15,24 +15,60 @@ import java.util.Locale
 class ToolsFragment: PageFragment() {
     override fun render() {
         heading("Công cụ nhà nông","Thông tin và tiện ích dành cho đồng ruộng.")
+        val signedIn = vm.isSignedIn
         val tools=listOf(
+            Triple("Thời tiết & Cảnh báo",if(signedIn) "Nguy cơ bệnh theo API" else "Cần đăng nhập · API thời tiết",R.id.weather),
             Triple("Máy tính diện tích","Tính lượng theo định mức",R.id.calculator),
             Triple("Thư viện bệnh","Tra cứu 6 nhóm tình trạng",R.id.library),
             Triple("Mẹo chụp ảnh","Chuẩn bị ảnh rõ nét",R.id.guide),
             Triple("Giai đoạn lúa","Theo dõi sinh trưởng",R.id.growth),
-            Triple("Thống kê","Theo dõi lịch sử quét",R.id.statistics),
+            Triple("Thống kê",if(signedIn) "Theo dõi lịch sử quét" else "Cần đăng nhập · Đồng bộ Cloud",R.id.statistics),
             Triple("Mô hình AI","Thông số MobileNetV2",R.id.model_info)
         )
+        val loginRequired = setOf(R.id.weather, R.id.statistics)
         tools.chunked(2).forEach { pair ->
-            val line=row(body)
-            pair.forEach { (title,description,dest) ->
-                val tile=card(column(line),12)
-                val icon=ImageView(requireContext()).apply { setImageResource(if(dest==R.id.statistics) R.drawable.ic_ranking else if(dest==R.id.library) R.drawable.ic_leaf else R.drawable.ic_tools); setColorFilter(color(R.color.primary)); contentDescription=title }
+            val line=LinearLayout(requireContext()).apply {
+                orientation=LinearLayout.HORIZONTAL
+                isBaselineAligned=false
+            }
+            body.addView(line,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(12) })
+            pair.forEachIndexed { colIndex,(title,description,dest) ->
+                val cardView=com.google.android.material.card.MaterialCardView(requireContext()).apply {
+                    radius=dp(20).toFloat(); cardElevation=0f; strokeWidth=dp(1); strokeColor=color(R.color.border)
+                    setCardBackgroundColor(color(R.color.surface))
+                    minimumHeight=dp(210)
+                }
+                val tile=LinearLayout(requireContext()).apply {
+                    orientation=LinearLayout.VERTICAL
+                    setPadding(dp(14),dp(14),dp(14),dp(14))
+                }
+                cardView.addView(tile,FrameLayout.LayoutParams(-1,-1))
+                line.addView(cardView,LinearLayout.LayoutParams(0,-1,1f).apply {
+                    if(colIndex==0) marginEnd=dp(6) else marginStart=dp(6)
+                })
+                val icon=ImageView(requireContext()).apply {
+                    val res = when(dest) {
+                        R.id.statistics -> R.drawable.ic_ranking
+                        R.id.library -> R.drawable.ic_leaf
+                        else -> R.drawable.ic_tools
+                    }
+                    setImageResource(res)
+                    if(res != R.drawable.ic_leaf) setColorFilter(color(R.color.primary))
+                    contentDescription=title
+                }
                 tile.addView(icon,LinearLayout.LayoutParams(dp(40),dp(40)).apply { bottomMargin=dp(12) })
-                text(tile,title,17f,true)
-                text(tile,description,13f,tint=color(R.color.muted))
-                button(tile,"Mở",true) { navigate(dest) }
-                tile.setOnClickListener { navigate(dest) }
+                text(tile,title,16f,true).apply { maxLines=2 }
+                text(tile,description,13f,tint=color(if(!signedIn && dest in loginRequired) R.color.warning else R.color.muted)).apply { maxLines=2 }
+                tile.addView(android.view.View(requireContext()),LinearLayout.LayoutParams(1,0,1f))
+                val openAction = {
+                    if (dest in loginRequired) requireLogin(title) { navigate(dest) }
+                    else navigate(dest)
+                }
+                button(tile,"Mở",true) { openAction() }
+                cardView.setOnClickListener { openAction() }
+            }
+            if (pair.size == 1) {
+                line.addView(android.view.View(requireContext()), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(6) })
             }
         }
     }
@@ -172,5 +208,7 @@ class OnboardingFragment: PageFragment() {
         button(body,if(index==2) "Bắt đầu" else "Tiếp tục") { if(index==2) done() else { index++; render() } }
         button(body,"Bỏ qua",true) { done() }
     }
-    private fun done() { vm.settings.onboarding=true; home() }
+    private fun done() {
+        if (!vm.settings.onboarding) navigate(R.id.login) else home()
+    }
 }

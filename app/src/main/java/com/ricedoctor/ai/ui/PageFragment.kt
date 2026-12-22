@@ -87,6 +87,18 @@ abstract class PageFragment : Fragment() {
     protected fun confirm(title: String, message: String, action: () -> Unit) {
         MaterialAlertDialogBuilder(requireContext()).setTitle(title).setMessage(message).setNegativeButton("Hủy", null).setPositiveButton("Xác nhận") { _, _ -> action() }.show()
     }
+    protected fun requireLogin(featureName: String, onAllowed: () -> Unit) {
+        if (vm.isSignedIn) {
+            onAllowed()
+        } else {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Yêu cầu đăng nhập")
+                .setMessage("Vui lòng đăng nhập để sử dụng tính năng $featureName.")
+                .setNegativeButton("Đóng", null)
+                .setPositiveButton("Đăng nhập") { _, _ -> navigate(R.id.login) }
+                .show()
+        }
+    }
     protected fun navigate(id: Int) { if(findNavController().currentDestination?.id != id) findNavController().navigate(id) }
     protected fun home() { if (!findNavController().popBackStack(R.id.scan, false)) navigate(R.id.scan) }
     protected fun percent(value: Float) = String.format(Locale.forLanguageTag("vi-VN"), "%.2f%%", value * 100)

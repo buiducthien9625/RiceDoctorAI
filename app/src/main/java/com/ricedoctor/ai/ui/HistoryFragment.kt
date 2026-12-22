@@ -17,7 +17,14 @@ class HistoryFragment: PageFragment() {
     private var items=emptyList<ScanHistoryItem>()
     override fun render() {
         body.removeAllViews()
-        heading("Lịch sử nhận diện","Theo dõi các lần quét được lưu trên thiết bị.")
+        heading(
+            "Lịch sử nhận diện",
+            if (vm.isSignedIn) "Lưu cục bộ và đồng bộ theo tài khoản trên Cloud."
+            else "Chế độ Khách: lưu cục bộ trên máy này (sẽ mất khi xóa ứng dụng)."
+        )
+        if (!vm.isSignedIn) {
+            text(body, "Đăng nhập để đồng bộ lịch sử lên Cloud và khôi phục khi đổi thiết bị.", 13f, tint = color(R.color.warning))
+        }
         val query=input(body,"Tìm bệnh, ô ruộng, ghi chú")
         val filters=card()
         text(filters,"Bộ lọc",17f,true)
@@ -30,7 +37,22 @@ class HistoryFragment: PageFragment() {
         val list=RecyclerView(requireContext()).apply { layoutManager=LinearLayoutManager(requireContext()); isNestedScrollingEnabled=false }
         body.addView(list)
         val empty=button(body,"Bắt đầu quét") { home() }
-        button(body,"Thống kê nhận diện",true) { navigate(R.id.statistics) }
+        button(body,"Đồng bộ dữ liệu Cloud",true) {
+            requireLogin("Đồng bộ dữ liệu Cloud") {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        val s = vm.syncCloudNow()
+                        notice("Đồng bộ xong: tải lên ${s.uploaded}, tải về ${s.downloaded} bản ghi.")
+                        render()
+                    } catch (e: Exception) {
+                        notice("Đồng bộ thất bại: ${e.localizedMessage ?: "Kiểm tra kết nối mạng."}")
+                    }
+                }
+            }
+        }
+        button(body,"Thống kê nhận diện",true) {
+            requireLogin("Dashboard Thống kê lịch sử") { navigate(R.id.statistics) }
+        }
         button(body,"Xóa toàn bộ",true) { confirm("Xóa lịch sử","Xóa tất cả bản ghi và ảnh đã lưu?") { remove(null) } }
         fun update() {
             val q=query.text.toString().trim()
@@ -82,14 +104,24 @@ class HistoryFragment: PageFragment() {
         MaterialAlertDialogBuilder(requireContext()).setTitle("Thông tin ô ruộng").setView(content).setNegativeButton("Hủy",null)
             .setPositiveButton("Lưu") { _,_->
                 viewLifecycleOwner.lifecycleScope.launch {
-                    try { withContext(Dispatchers.IO) { vm.history.update(item.copy(field=field.text.toString(),note=note.text.toString())) }; render() }
+                    try {
+                        val updated = item.copy(field=field.text.toString(),note=note.text.toString())
+                        withContext(Dispatchers.IO) { vm.history.update(updated) }
+                        vm.syncUpdatedItem(updated)
+                        render()
+                    }
                     catch(e:Exception) { notice("Không lưu được ghi chú.") }
                 }
             }.show()
     }
     private fun remove(id:String?) {
         viewLifecycleOwner.lifecycleScope.launch {
-            try { withContext(Dispatchers.IO) { vm.history.delete(id) }; vm.forgetDeletedHistory(id); render() }
+            try {
+                withContext(Dispatchers.IO) { vm.history.delete(id) }
+                vm.syncDeletedItem(id)
+                vm.forgetDeletedHistory(id)
+                render()
+            }
             catch(e:Exception) { notice("Không thể xóa lịch sử.") }
         }
     }

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "526483718687",
+    "project_id": "ricedoctorai",
+    "storage_bucket": "ricedoctorai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:526483718687:android:4fa0ccf8004a7d2d49cb2a",
+        "android_client_info": {
+          "package_name": "com.ricedoctor.ai"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "526483718687-0oqqh2oamsnkv9bmqm1jp338qcp6pjf2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ricedoctor.ai",
+            "certificate_hash": "d5977b9ed82c878514481819123e76be52b908b5"
+          }
+        },
+        {
+          "client_id": "526483718687-j7amd4cgtkhosb9ck71eqn1h63ke1h32.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXd7WCjsBxcbW14QAHls0gmHeTgBvqLHQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "526483718687-j7amd4cgtkhosb9ck71eqn1h63ke1h32.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

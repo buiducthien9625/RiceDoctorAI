@@ -35,11 +35,14 @@ class SettingsRepository(context: Context) {
         get() = prefs.getInt("theme", -1)
         set(v) { prefs.edit().putInt("theme", v).apply() }
     var onboarding: Boolean
-        get() = prefs.getBoolean("onboarding", false)
-        set(v) { prefs.edit().putBoolean("onboarding", v).apply() }
+        get() = prefs.getBoolean("onboarding_v2", false)
+        set(v) { prefs.edit().putBoolean("onboarding_v2", v).apply() }
     var animation: Boolean
         get() = prefs.getBoolean("animation", true)
         set(v) { prefs.edit().putBoolean("animation", v).apply() }
+    var lastSyncMs: Long
+        get() = prefs.getLong("lastSyncMs", 0L)
+        set(v) { prefs.edit().putLong("lastSyncMs", v).apply() }
 }
 
 class HistoryRepository(context: Context) {
@@ -80,6 +83,27 @@ class HistoryRepository(context: Context) {
         } catch (e: Exception) { image.delete(); thumb.delete(); throw e }
     }
     @Synchronized fun update(item: ScanHistoryItem) = write(list().map { if (it.id == item.id) item else it })
+    @Synchronized fun mergeFromCloud(remoteItems: List<ScanHistoryItem>): Int {
+        if (remoteItems.isEmpty()) return 0
+        val local = list()
+        val localById = local.associateBy { it.id }.toMutableMap()
+        var added = 0
+        remoteItems.forEach { remote ->
+            val existing = localById[remote.id]
+            if (existing == null) {
+                localById[remote.id] = remote.copy(imagePath = "", thumbnailPath = "")
+                added++
+            } else if (existing.field != remote.field || existing.note != remote.note) {
+                localById[remote.id] = existing.copy(
+                    field = remote.field.ifBlank { existing.field },
+                    note = remote.note.ifBlank { existing.note }
+                )
+            }
+        }
+        val merged = localById.values.sortedByDescending { it.prediction.timestamp }
+        write(merged)
+        return added
+    }
     @Synchronized fun delete(id: String?) {
         val old = list()
         val remaining = if (id == null) emptyList() else old.filterNot { it.id == id }

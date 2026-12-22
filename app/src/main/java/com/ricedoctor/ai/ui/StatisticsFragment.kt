@@ -15,7 +15,8 @@ import java.util.*
 
 class StatisticsFragment:PageFragment() {
     override fun render() {
-        heading("Thống kê nhận diện","Số liệu từ lịch sử quét của bạn.")
+        heading("Thống kê nhận diện","Số liệu đồng bộ theo tài khoản của bạn.")
+        val syncStatus = text(body, if (vm.isSignedIn) "Đang đồng bộ dữ liệu Cloud..." else "", 13f, tint = color(R.color.muted))
         val period=spinner(body,listOf("Tất cả","Hôm nay","7 ngày gần nhất","30 ngày gần nhất"))
         val metrics=LinearLayout(requireContext()).apply { orientation=LinearLayout.VERTICAL }
         body.addView(metrics)
@@ -56,7 +57,33 @@ class StatisticsFragment:PageFragment() {
             override fun onItemSelected(parent:AdapterView<*>?,view:View?,position:Int,id:Long)=refresh()
             override fun onNothingSelected(parent:AdapterView<*>?) {}
         }
-        viewLifecycleOwner.lifecycleScope.launch { try { all=withContext(Dispatchers.IO){vm.history.list()};refresh() } catch(e:Exception){notice("Không đọc được dữ liệu thống kê.")} }
+        fun loadStats(syncFirst: Boolean) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    if (syncFirst && vm.isSignedIn) {
+                        val s = runCatching { vm.syncCloudNow() }.getOrNull()
+                        if (isAdded) {
+                            syncStatus.text = if (s != null) {
+                                "Đã đồng bộ Cloud lúc ${date(s.syncedAtMs)} (tải lên ${s.uploaded}, tải về ${s.downloaded})."
+                            } else {
+                                "Đang hiển thị dữ liệu cục bộ (chưa kết nối được Cloud)."
+                            }
+                        }
+                    }
+                    all = withContext(Dispatchers.IO) { vm.history.list() }
+                    if (isAdded) refresh()
+                } catch (e: Exception) {
+                    if (isAdded) notice("Không đọc được dữ liệu thống kê.")
+                }
+            }
+        }
+        if (vm.isSignedIn) {
+            button(body, "Tải lại & đồng bộ từ Cloud", true) {
+                syncStatus.text = "Đang tải lại dữ liệu từ Cloud..."
+                loadStats(true)
+            }
+        }
+        loadStats(true)
     }
 }
 class HistoryChart(context:Context,private val values:List<Int>,private val donut:Boolean):View(context) {

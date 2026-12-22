@@ -30,6 +30,12 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
     val settings = SettingsRepository(application)
     val knowledge = DiseaseKnowledgeRepository(application)
     val history = HistoryRepository(application)
+    val weather = WeatherRepository(application)
+    val auth = AuthRepository(application)
+    val cloudSync = CloudSyncRepository(application)
+    private val mutableUser = MutableStateFlow<UserProfile?>(auth.currentUser())
+    val user = mutableUser.asStateFlow()
+    val isSignedIn: Boolean get() = mutableUser.value != null
     private val classifier = RiceDiseaseClassifier(application, knowledge.diseases)
     private val aiDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val mutableState = MutableStateFlow<ScanState>(ScanState.ModelLoading)
@@ -115,7 +121,14 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
                 lastInference = prediction.inferenceTimeMs
                 var item = ScanHistoryItem(UUID.randomUUID().toString(), "", "", prediction, stage, knowledge.disease(prediction.classIndex).spreadLevelLabel)
                 if (settings.autoSave) {
-                    try { item = withContext(Dispatchers.IO) { history.save(item, image) } }
+                    try {
+                        item = withContext(Dispatchers.IO) { history.save(item, image) }
+                        mutableUser.value?.uid?.let { uid ->
+                            viewModelScope.launch(Dispatchers.IO) {
+                                runCatching { cloudSync.uploadScan(uid, item) }
+                            }
+                        }
+                    }
                     catch (e: Exception) { historyError = "Chưa lưu được lịch sử. Bạn có thể thử lưu lại."; Log.e("RiceDoctor", "Save", e) }
                 }
                 current = item
@@ -136,7 +149,56 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
         val item = requireNotNull(current)
         if (item.imagePath.isNotEmpty()) return item
         val image = requireNotNull(bitmap)
-        return withContext(Dispatchers.IO) { history.save(item, image) }.also { current = it }
+        return withContext(Dispatchers.IO) { history.save(item, image) }.also { saved ->
+            current = saved
+            mutableUser.value?.uid?.let { uid ->
+                viewModelScope.launch(Dispatchers.IO) {
+                    runCatching { cloudSync.uploadScan(uid, saved) }
+                }
+            }
+        }
+    }
+    fun onUserSignedIn(profile: UserProfile) {
+        mutableUser.value = profile
+        syncCloudInBackground()
+    }
+    fun refreshUserProfile() {
+        if (!isSignedIn) return
+        viewModelScope.launch(Dispatchers.IO) {
+            auth.loadFullProfile()?.let { mutableUser.value = it }
+        }
+    }
+    suspend fun updateLocalAvatar(uri: Uri): UserProfile {
+        val current = requireNotNull(mutableUser.value) { "Bạn chưa đăng nhập." }
+        val savedPath = withContext(Dispatchers.IO) { auth.saveLocalAvatar(current.uid, uri) }
+        return current.copy(photoUrl = savedPath).also { mutableUser.value = it }
+    }
+    fun signOut() {
+        auth.signOut()
+        mutableUser.value = null
+    }
+    fun syncCloudInBackground() {
+        val uid = mutableUser.value?.uid ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                val summary = cloudSync.syncWithLocal(uid, history)
+                settings.lastSyncMs = summary.syncedAtMs
+            }
+        }
+    }
+    suspend fun syncCloudNow(): SyncSummary {
+        val uid = requireNotNull(mutableUser.value?.uid) { "Bạn chưa đăng nhập." }
+        return withContext(Dispatchers.IO) {
+            cloudSync.syncWithLocal(uid, history).also { settings.lastSyncMs = it.syncedAtMs }
+        }
+    }
+    fun syncUpdatedItem(item: ScanHistoryItem) {
+        val uid = mutableUser.value?.uid ?: return
+        viewModelScope.launch(Dispatchers.IO) { runCatching { cloudSync.uploadScan(uid, item) } }
+    }
+    fun syncDeletedItem(id: String?) {
+        val uid = mutableUser.value?.uid ?: return
+        viewModelScope.launch(Dispatchers.IO) { runCatching { cloudSync.deleteScan(uid, id) } }
     }
     fun forgetDeletedHistory(id: String?) {
         if (current?.imagePath?.isNotEmpty() == true && (id == null || current?.id == id)) current=null
