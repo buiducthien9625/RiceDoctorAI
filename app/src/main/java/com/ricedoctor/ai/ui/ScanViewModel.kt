@@ -173,6 +173,11 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
         val savedPath = withContext(Dispatchers.IO) { auth.saveLocalAvatar(current.uid, uri) }
         return current.copy(photoUrl = savedPath).also { mutableUser.value = it }
     }
+    suspend fun linkOrUpdatePassword(newPassword: String): UserProfile {
+        return withContext(Dispatchers.IO) { auth.linkOrUpdatePassword(newPassword) }.also {
+            mutableUser.value = it
+        }
+    }
     fun signOut() {
         auth.signOut()
         mutableUser.value = null

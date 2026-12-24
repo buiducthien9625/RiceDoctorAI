@@ -237,6 +237,10 @@ class MainActivity : AppCompatActivity() {
                 dialog.dismiss()
                 avatarPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
+            addButton("Đặt / Đổi mật khẩu đăng nhập", true) {
+                dialog.dismiss()
+                showSetPasswordDialog()
+            }
             addButton("Đồng bộ lịch sử với Cloud") {
                 lifecycleScope.launch {
                     try {
@@ -277,6 +281,57 @@ class MainActivity : AppCompatActivity() {
         addButton("Đóng", true) { dialog.dismiss() }
         dialog.setContentView(layout)
         dialog.show()
+    }
+
+    private fun showSetPasswordDialog() {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), 0)
+        }
+        val pwd = android.widget.EditText(this).apply {
+            hint = "Mật khẩu mới (tối thiểu 6 ký tự)"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        val confirm = android.widget.EditText(this).apply {
+            hint = "Nhập lại mật khẩu mới"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        box.addView(pwd)
+        box.addView(confirm)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Đặt / Đổi mật khẩu đăng nhập")
+            .setMessage("Liên kết mật khẩu để đăng nhập song song bằng cả Google 1 chạm lẫn Gmail/Tên đăng nhập + Mật khẩu.")
+            .setView(box)
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Lưu mật khẩu") { _, _ ->
+                val p1 = pwd.text.toString()
+                val p2 = confirm.text.toString()
+                if (p1.length < 6) {
+                    Toast.makeText(this, "Mật khẩu cần ít nhất 6 ký tự.", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                if (p1 != p2) {
+                    Toast.makeText(this, "Mật khẩu nhập lại chưa khớp.", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                lifecycleScope.launch {
+                    try {
+                        vm.linkOrUpdatePassword(p1)
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Đã lưu mật khẩu! Bạn có thể đăng nhập bằng cả Google lẫn Mật khẩu.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            e.localizedMessage ?: "Không thể cập nhật mật khẩu.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+            .show()
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density + .5f).toInt()

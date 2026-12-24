@@ -3,6 +3,7 @@ package com.ricedoctor.ai.data
 import android.content.Context
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -200,6 +201,9 @@ class AuthRepository(private val context: Context) {
                     .setDisplayName(cleanName)
                     .build()
             ).await()
+            if (!contact.isPhone) {
+                user.sendEmailVerification().await()
+            }
             user.reload().await()
         }
 
@@ -258,7 +262,9 @@ class AuthRepository(private val context: Context) {
                 .signInWithEmailAndPassword(authEmail, password)
                 .await()
         } catch (e: FirebaseAuthInvalidCredentialsException) {
-            throw IllegalArgumentException("Sai thông tin đăng nhập hoặc mật khẩu.")
+            throw IllegalArgumentException(
+                "Sai mật khẩu, hoặc tài khoản Gmail này đã chuyển sang đăng nhập Google 1 chạm. Hãy đăng nhập bằng Google rồi vào Hồ sơ → \"Đặt / Đổi mật khẩu\" để dùng song song cả hai cách."
+            )
         } catch (e: FirebaseAuthInvalidUserException) {
             throw IllegalArgumentException("Tài khoản chưa được đăng ký.")
         } catch (e: FirebaseNetworkException) {
@@ -279,6 +285,32 @@ class AuthRepository(private val context: Context) {
         FirebaseAuth.getInstance().sendPasswordResetEmail(cleanEmail).await()
     }
 
+    suspend fun linkOrUpdatePassword(newPassword: String): UserProfile {
+        check(isFirebaseConfigured()) {
+            "Chưa cấu hình Firebase. Hãy thêm tệp google-services.json vào thư mục app/."
+        }
+        require(newPassword.length >= 6) { "Mật khẩu mới cần ít nhất 6 ký tự." }
+        val user = FirebaseAuth.getInstance().currentUser
+            ?: throw IllegalStateException("Bạn chưa đăng nhập.")
+        val email = user.email?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("Tài khoản này chưa có địa chỉ email để liên kết mật khẩu.")
+        val hasPasswordProvider = user.providerData.any { it.providerId == EmailAuthProvider.PROVIDER_ID }
+        try {
+            if (hasPasswordProvider) {
+                user.updatePassword(newPassword).await()
+            } else {
+                val cred = EmailAuthProvider.getCredential(email, newPassword)
+                user.linkWithCredential(cred).await()
+            }
+            user.reload().await()
+        } catch (e: com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException) {
+            throw IllegalStateException("Phiên đăng nhập đã cũ. Hãy đăng xuất rồi đăng nhập lại bằng Google trước khi đặt mật khẩu.")
+        } catch (e: FirebaseNetworkException) {
+            throw IllegalStateException("Không có kết nối Internet. Vui lòng kiểm tra mạng.")
+        }
+        return loadFullProfile() ?: user.toProfile()
+    }
+
     suspend fun signInWithGoogleIdToken(idToken: String, googlePhotoUrl: String? = null): UserProfile {
         check(isFirebaseConfigured()) {
             "Chưa cấu hình Firebase. Hãy thêm tệp google-services.json vào thư mục app/."
@@ -287,26 +319,22 @@ class AuthRepository(private val context: Context) {
         val result = FirebaseAuth.getInstance().signInWithCredential(credential).await()
         val user = requireNotNull(result.user) { "Không lấy được thông tin tài khoản Google." }
         val latestGooglePhoto = googlePhotoUrl?.takeIf { it.isNotBlank() } ?: user.photoUrl?.toString()
+        val db = FirebaseFirestore.getInstance()
+        val existingDoc = runCatching { db.collection("users").document(user.uid).get().await() }.getOrNull()
+        val existingName = existingDoc?.getString("displayName")?.takeIf { it.isNotBlank() }
         if (!latestGooglePhoto.isNullOrBlank()) {
             // Cập nhật avatar thành ảnh đại diện hiện tại của tài khoản Google
             clearLocalAvatar(user.uid)
-            runCatching {
-                FirebaseFirestore.getInstance()
-                    .collection("users")
-                    .document(user.uid)
-                    .set(
-                        mapOf(
-                            "uid" to user.uid,
-                            "displayName" to (user.displayName ?: "Người dùng Google"),
-                            "email" to (user.email ?: ""),
-                            "photoUrl" to latestGooglePhoto,
-                            "provider" to "Google",
-                            "updatedAtMs" to System.currentTimeMillis()
-                        ),
-                        SetOptions.merge()
-                    )
-                    .await()
-            }
+        }
+        runCatching {
+            val updates = mutableMapOf<String, Any>(
+                "uid" to user.uid,
+                "displayName" to (existingName ?: user.displayName ?: "Người dùng Google"),
+                "email" to (user.email ?: ""),
+                "updatedAtMs" to System.currentTimeMillis()
+            )
+            if (!latestGooglePhoto.isNullOrBlank()) updates["photoUrl"] = latestGooglePhoto
+            db.collection("users").document(user.uid).set(updates, SetOptions.merge()).await()
         }
         val full = loadFullProfile() ?: user.toProfile()
         return full.copy(photoUrl = latestGooglePhoto ?: full.photoUrl)
@@ -331,6 +359,7 @@ class AuthRepository(private val context: Context) {
         val displayEmail = if (isInternalPhone) "" else rawEmail
         val providers = providerData.map { it.providerId }
         val providerLabel = when {
+            "google.com" in providers && "password" in providers -> "Google & Mật khẩu"
             "google.com" in providers -> "Google"
             extractedPhone.isNotEmpty() -> "Số điện thoại"
             "password" in providers -> "Gmail / Email"
