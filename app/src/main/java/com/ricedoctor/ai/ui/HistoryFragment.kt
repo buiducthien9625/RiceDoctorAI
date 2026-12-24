@@ -34,8 +34,12 @@ class HistoryFragment: PageFragment() {
         val period=spinner(filters,listOf("Tất cả thời gian","Hôm nay","7 ngày gần nhất","30 ngày gần nhất"))
         val order=spinner(filters,listOf("Mới nhất","Cũ nhất","Tin cậy cao nhất"))
         val summary=text(body,"Đang đọc lịch sử…",14f,tint=color(R.color.muted))
-        val list=RecyclerView(requireContext()).apply { layoutManager=LinearLayoutManager(requireContext()); isNestedScrollingEnabled=false }
-        body.addView(list)
+        val list=RecyclerView(requireContext()).apply {
+            layoutManager=LinearLayoutManager(requireContext())
+            isNestedScrollingEnabled=false
+            setHasFixedSize(false)
+        }
+        body.addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val empty=button(body,"Bắt đầu quét") { home() }
         button(body,"Đồng bộ dữ liệu Cloud",true) {
             requireLogin("Đồng bộ dữ liệu Cloud") {
@@ -69,6 +73,7 @@ class HistoryFragment: PageFragment() {
                 Entry(item.prediction.vietnameseLabel,percent(item.prediction.confidence)+" · "+date(item.prediction.timestamp),
                     item.growthStage+" · "+item.spreadLevel+" · "+item.field.ifBlank { "Chưa đặt ô ruộng" }+if(item.prediction.isLowConfidence) " · Cần chú ý" else "",item.thumbnailPath) { options(item) }
             })
+            list.requestLayout()
             summary.text=if(items.isEmpty()) "Chưa có lần nhận diện nào." else if(sorted.isEmpty()) "Không tìm thấy bản ghi phù hợp." else "${sorted.size} lần nhận diện"
             empty.visibility=if(items.isEmpty()) View.VISIBLE else View.GONE
         }

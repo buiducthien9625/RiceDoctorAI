@@ -121,7 +121,8 @@ abstract class PageFragment : Fragment() {
                 contentDescription="Ảnh minh họa "+disease.vietnameseName
             }
             layout.addView(photo,LinearLayout.LayoutParams(-1,dp(170)))
-            text(layout,"Ảnh: Shah, Prajapati & Dabhi (2017), UCI · CC BY 4.0",12f,tint=color(R.color.muted))
+            val credit = if (asset.contains("dsc_")) "Ảnh: Shah, Prajapati & Dabhi (2017), UCI · CC BY 4.0" else "Ảnh mẫu: Rice Disease Dataset (Kaggle / Project-AgML)"
+            text(layout,credit,12f,tint=color(R.color.muted))
         }
         text(layout,disease.description)
         text(layout,"Lây lan: " + disease.spreadLevelLabel + (disease.spreadRank?.let { " • Hạng " + it + "/5" } ?: ""))

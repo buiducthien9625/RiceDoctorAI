@@ -2,7 +2,9 @@ package com.ricedoctor.ai.data
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.util.AtomicFile
+import android.util.Base64
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.ricedoctor.ai.model.*
@@ -82,6 +84,32 @@ class HistoryRepository(context: Context) {
             return saved
         } catch (e: Exception) { image.delete(); thumb.delete(); throw e }
     }
+    @Synchronized fun saveCloudImage(id: String, base64: String): Pair<String, String>? {
+        if (base64.isBlank()) return null
+        val image = File(dir, id + ".jpg")
+        val thumb = File(dir, id + "_thumb.jpg")
+        if (image.exists() && thumb.exists() && image.length() > 0L) {
+            return image.absolutePath to thumb.absolutePath
+        }
+        return try {
+            val bytes = Base64.decode(base64, Base64.DEFAULT)
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+            try {
+                image.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it)) }
+                val factor = minOf(1f, 240f / maxOf(bitmap.width, bitmap.height))
+                val tiny = Bitmap.createScaledBitmap(bitmap, maxOf(1, (bitmap.width * factor).toInt()), maxOf(1, (bitmap.height * factor).toInt()), true)
+                try { thumb.outputStream().use { check(tiny.compress(Bitmap.CompressFormat.JPEG, 80, it)) } }
+                finally { if (tiny !== bitmap) tiny.recycle() }
+                image.absolutePath to thumb.absolutePath
+            } finally {
+                bitmap.recycle()
+            }
+        } catch (_: Exception) {
+            image.delete()
+            thumb.delete()
+            null
+        }
+    }
     @Synchronized fun update(item: ScanHistoryItem) = write(list().map { if (it.id == item.id) item else it })
     @Synchronized fun mergeFromCloud(remoteItems: List<ScanHistoryItem>): Int {
         if (remoteItems.isEmpty()) return 0
@@ -91,13 +119,20 @@ class HistoryRepository(context: Context) {
         remoteItems.forEach { remote ->
             val existing = localById[remote.id]
             if (existing == null) {
-                localById[remote.id] = remote.copy(imagePath = "", thumbnailPath = "")
+                localById[remote.id] = remote
                 added++
-            } else if (existing.field != remote.field || existing.note != remote.note) {
-                localById[remote.id] = existing.copy(
-                    field = remote.field.ifBlank { existing.field },
-                    note = remote.note.ifBlank { existing.note }
-                )
+            } else {
+                val missingLocalImg = existing.imagePath.isBlank() || !File(existing.imagePath).exists()
+                val newImagePath = if (missingLocalImg && remote.imagePath.isNotBlank()) remote.imagePath else existing.imagePath
+                val newThumbPath = if (missingLocalImg && remote.thumbnailPath.isNotBlank()) remote.thumbnailPath else existing.thumbnailPath
+                if (existing.field != remote.field || existing.note != remote.note || newImagePath != existing.imagePath || newThumbPath != existing.thumbnailPath) {
+                    localById[remote.id] = existing.copy(
+                        field = remote.field.ifBlank { existing.field },
+                        note = remote.note.ifBlank { existing.note },
+                        imagePath = newImagePath,
+                        thumbnailPath = newThumbPath
+                    )
+                }
             }
         }
         val merged = localById.values.sortedByDescending { it.prediction.timestamp }

@@ -13,23 +13,35 @@ import java.io.File
 class SampleFragment: PageFragment() {
     private var selecting = false
     override fun render() {
-        heading("Ảnh mẫu lá lúa","Chọn ảnh có nhãn gốc từ bộ dữ liệu UCI để phân tích bằng mô hình thật.")
+        heading("Ảnh mẫu lá lúa","Chọn ảnh mẫu thuộc 6 nhóm tình trạng lá lúa từ bộ dữ liệu để phân tích bằng mô hình thật.")
         val assets=requireContext().assets
-        val groups=listOf("bacterial_leaf_blight" to 0,"brown_spot" to 1)
+        val groups=listOf(
+            "bacterial_leaf_blight" to 0,
+            "brown_spot" to 1,
+            "healthy_rice_leaf" to 2,
+            "leaf_blast" to 3,
+            "leaf_scald" to 4,
+            "sheath_blight" to 5
+        )
         val entries=groups.flatMap { (folder,id) ->
             val dir="sample_images/$folder"
-            assets.list(dir).orEmpty().map { file ->
+            assets.list(dir).orEmpty().sorted().map { file ->
                 val path="$dir/$file"
                 Entry(vm.knowledge.disease(id).vietnameseName,"Nhãn bộ dữ liệu: "+vm.knowledge.disease(id).englishName,file,"file:///android_asset/$path") { choose(path) }
             }
         }
         val recycler=RecyclerView(requireContext()).apply {
-            layoutManager=LinearLayoutManager(requireContext()); isNestedScrollingEnabled=false
+            layoutManager=LinearLayoutManager(requireContext())
+            isNestedScrollingEnabled=false
+            setHasFixedSize(false)
             adapter=EntryAdapter(entries)
         }
-        body.addView(recycler)
-        text(body,"Nguồn: Shah, J., Prajapati, H., & Dabhi, V. (2017). Rice Leaf Diseases. UCI Machine Learning Repository. DOI: 10.24432/C5R013. CC BY 4.0.",13f,tint=color(R.color.muted))
-        text(body,"Nhãn gốc phục vụ minh họa; kết quả dự đoán được tính trực tiếp từ mô hình.",13f)
+        body.addView(recycler, android.widget.LinearLayout.LayoutParams(
+            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        text(body,"Nguồn ảnh mẫu: Rice Disease Dataset (Kaggle / Project-AgML) và UCI Rice Leaf Diseases (CC BY 4.0).",13f,tint=color(R.color.muted))
+        text(body,"Nhãn gốc phục vụ minh họa; kết quả dự đoán được tính trực tiếp từ mô hình AI offline.",13f)
     }
     private fun choose(path:String) {
         if(selecting)return
